@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Items Inventory - ApexPOS</title>
+    <!-- Google Fonts Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <!-- Tailwind CSS v3 CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            50: '#f5f3ff',
+                            100: '#ede9fe',
+                            200: '#ddd6fe',
+                            300: '#c4b5fd',
+                            400: '#a78bfa',
+                            500: '#8b5cf6',
+                            600: '#7c3aed',
+                            700: '#6d28d9',
+                            800: '#5b21b6',
+                            900: '#4c1d95',
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+
+<body class="bg-slate-50 text-slate-800 font-sans min-h-screen flex">
+
+    <!-- Sidebar -->
+    <aside class="w-64 bg-white border-r border-slate-100 flex flex-col fixed inset-y-0 left-0 z-40">
+        <!-- Logo -->
+        <div class="h-16 px-6 border-b border-slate-100 flex items-center gap-2">
+            <div class="w-8 h-8 rounded-lg bg-gradient-to-tr from-brand-600 to-indigo-505 flex items-center justify-center text-white shadow-sm">
+                <i class="fa-solid fa-cash-register text-sm"></i>
+            </div>
+            <span class="font-bold text-lg tracking-tight bg-gradient-to-r from-brand-600 to-indigo-600 bg-clip-text text-transparent">ApexPOS</span>
+        </div>
+
+        <!-- Navigation Links -->
+        <nav class="flex-1 px-4 py-6 space-y-1.5">
+            <a href="dashbord.html" class="flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-50 hover:text-slate-900 transition-all">
+                <i class="fa-solid fa-chart-line text-lg"></i>
+                Dashboard
+            </a>
+            <a href="customers.html" class="flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-50 hover:text-slate-900 transition-all">
+                <i class="fa-solid fa-users text-lg"></i>
+                Customers
+            </a>
+            <a href="items.html" class="flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-semibold bg-brand-50 text-brand-700 transition-all">
+                <i class="fa-solid fa-boxes-stacked text-lg"></i>
+                Items Inventory
+            </a>
+            <a href="orders.html" class="flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-50 hover:text-slate-900 transition-all">
+                <i class="fa-solid fa-cart-shopping text-lg"></i>
+                Place Order (POS)
+            </a>
+        </nav>
+
+        <!-- Divider -->
+        <div class="px-4 py-4 border-t border-slate-100">
+            <a href="login.html" class="flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-medium text-red-600 hover:bg-red-50 transition-all">
+                <i class="fa-solid fa-arrow-right-from-bracket text-lg"></i>
+                Sign Out
+            </a>
+        </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <div class="flex-1 pl-64 min-h-screen flex flex-col">
+        <!-- Top Header Navbar -->
+        <header class="h-16 bg-white border-b border-slate-100 px-8 flex items-center justify-between sticky top-0 z-30">
+            <div class="flex items-center gap-4">
+                <h1 class="text-lg font-bold text-slate-900">Items Inventory</h1>
+                <span class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-indigo-50 text-indigo-600">
+                    Stock Controller
+                </span>
+            </div>
+
+            <!-- Header Actions -->
+            <div class="flex items-center gap-4">
+                <!-- Profile -->
+                <div class="flex items-center gap-3">
+                    <div class="w-9 h-9 rounded-xl bg-brand-100 text-brand-700 flex items-center justify-center font-bold text-sm">
+                        AD
+                    </div>
+                    <div class="hidden sm:block">
+                        <p class="text-xs font-bold text-slate-800">Admin User</p>
+                        <p class="text-[10px] font-medium text-slate-400">Terminal #01</p>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Page Body Grid -->
+        <main class="flex-grow p-8">
+            <div class="grid grid-cols-1 xl:grid-cols-12 gap-8 items-start">
+                
+                <!-- Left Panel: Products List -->
+                <div class="xl:col-span-8 space-y-6">
+                    
+                    <!-- Search & Filter Category Navigation tabs -->
+                    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-slate-200 pb-2">
+                        <!-- Category tabs -->
+                        <div class="flex gap-2 overflow-x-auto pb-1 text-xs font-semibold">
+                            <button class="px-4 py-2 text-brand-600 border-b-2 border-brand-500 whitespace-nowrap">All Items</button>
+                            <button class="px-4 py-2 text-slate-500 hover:text-slate-900 whitespace-nowrap">Food & Beverage</button>
+                            <button class="px-4 py-2 text-slate-500 hover:text-slate-900 whitespace-nowrap">Groceries</button>
+                            <button class="px-4 py-2 text-slate-500 hover:text-slate-900 whitespace-nowrap">Household</button>
+                        </div>
+
+                        <!-- Search input -->
+                        <div class="relative w-full sm:max-w-xs">
+                            <span class="absolute inset-y-0 left-0 pl-3 flex items-center text-slate-400 pointer-events-none">
+                                <i class="fa-solid fa-magnifying-glass text-xs"></i>
+                            </span>
+                            <input type="text" placeholder="Search by name or code..." 
+                                class="w-full pl-9 pr-4 py-2 bg-white border border-slate-200 focus:border-brand-500 rounded-xl text-xs outline-none transition-all">
+                        </div>
+                    </div>
+
+                    <!-- Products Table -->
+                    <div class="bg-white border border-slate-100 rounded-2xl shadow-sm overflow-hidden">
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left border-collapse">
+                                <thead>
+                                    <tr class="bg-slate-50 border-b border-slate-100 text-[10px] font-bold text-slate-400 uppercase tracking-wider">
+                                        <th class="py-3 px-6">Item Code</th>
+                                        <th class="py-3 px-6">Product Details</th>
+                                        <th class="py-3 px-6 text-center">Qty on Hand</th>
+                                        <th class="py-3 px-6 text-right">Unit Price</th>
+                                        <th class="py-3 px-6 text-center">Status</th>
+                                        <th class="py-3 px-6 text-right">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="divide-y divide-slate-50 text-xs text-slate-700">
+                                    <!-- Row 1 -->
+                                    <tr class="hover:bg-slate-50/50 transition-colors">
+                                        <td class="py-4 px-6 font-bold text-slate-800">#IT-001</td>
+                                        <td class="py-4 px-6">
+                                            <div class="font-semibold text-slate-900">Double Cheese Burger</div>
+                                            <div class="text-[10px] text-slate-400">Food & Beverage</div>
+                                        </td>
+                                        <td class="py-4 px-6 text-center font-semibold text-slate-800">45</td>
+                                        <td class="py-4 px-6 text-right font-bold text-slate-900">$8.50</td>
+                                        <td class="py-4 px-6 text-center">
+                                            <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700">In Stock</span>
+                                        </td>
+                                        <td class="py-4 px-6 text-right">
+                                            <div class="flex items-center justify-end gap-2">
+                                                <button class="w-8 h-8 rounded-lg border border-slate-200 hover:bg-slate-50 flex items-center justify-center text-slate-500 hover:text-slate-800 transition-all" title="Edit">
+                                                    <i class="fa-regular fa-pen-to-square"></i>
+                                                </button>
+                                                <button class="w-8 h-8 rounded-lg border border-red-100 hover:bg-red-50 flex items-center justify-center text-red-500 transition-all">
+                                                    <i class="fa-regular fa-trash-can"></i>
+                                                </button>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                    <!-- Row 2 -->
+                                    <tr class="hover:bg-slate-50/50 transition-colors">
+                                        <td class="py-4 px-6 font-bold text-slate-800">#IT-002</td>
+                                        <td class="py-4 px-6">
+                                            <div class="font-semibold text-slate-900">Avocado Milkshake</div>
+                                            <div class="text-[10px] text-slate-400">Food & Beverage</div>
+                                        </td>
+                                        <td class="py-4 px-6 text-center font-semibold text-slate-800">8</td>
+                                        <td class="py-4 px-6 text-right font-bold text-slate-900">$4.20</td>
+                                        <td class="py-4 px-6 text-center">
+                                            <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-50 text-amber-700">Low Stock</span>
+                                        </td>
+                                        <td class="py-4 px-6 text-right">
+                                            <div class="flex items-center justify-end gap-2">
+                                                <button class="w-8 h-8 rounded-lg border border-slate-200 hover:bg-slate-50 flex items-center justify-center text-slate-500 hover:text-slate-800 transition-all">
+                                                    <i class="fa-regular fa-pen-to-square"></i>
+                                                </button>
+                                                <button class="w-8 h-8 rounded-lg border border-red-100 hover:bg-red-50 flex items-center justify-center text-red-500 transition-all">
+                                                    <i class="fa-regular fa-trash-can"></i>
+                                                </button>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                    <!-- Row 3 -->
+                                    <tr class="hover:bg-slate-50/50 transition-colors">
+                                        <td class="py-4 px-6 font-bold text-slate-800">#IT-003</td>
+                                        <td class="py-4 px-6">
+                                            <div class="font-semibold text-slate-900">Cream Cracker 100g</div>
+                                            <div class="text-[10px] text-slate-400">Groceries</div>
+                                        </td>
+                                        <td class="py-4 px-6 text-center font-semibold text-slate-800">120</td>
+                                        <td class="py-4 px-6 text-right font-bold text-slate-900">$1.80</td>
+                                        <td class="py-4 px-6 text-center">
+                                            <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700">In Stock</span>
+                                        </td>
+                                        <td class="py-4 px-6 text-right">
+                                            <div class="flex items-center justify-end gap-2">
+                                                <button class="w-8 h-8 rounded-lg border border-slate-200 hover:bg-slate-50 flex items-center justify-center text-slate-500 hover:text-slate-800 transition-all">
+                                                    <i class="fa-regular fa-pen-to-square"></i>
+                                                </button>
+                                                <button class="w-8 h-8 rounded-lg border border-red-100 hover:bg-red-50 flex items-center justify-center text-red-500 transition-all">
+                                                    <i class="fa-regular fa-trash-can"></i>
+                                                </button>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                    <!-- Row 4 -->
+                                    <tr class="hover:bg-slate-50/50 transition-colors">
+                                        <td class="py-4 px-6 font-bold text-slate-800">#IT-004</td>
+                                        <td class="py-4 px-6">
+                                            <div class="font-semibold text-slate-900">Organic Green Tea</div>
+                                            <div class="text-[10px] text-slate-400">Groceries</div>
+                                        </td>
+                                        <td class="py-4 px-6 text-center font-semibold text-slate-800">0</td>
+                                        <td class="py-4 px-6 text-right font-bold text-slate-900">$5.50</td>
+                                        <td class="py-4 px-6 text-center">
+                                            <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-50 text-rose-700">Out of Stock</span>
+                                        </td>
+                                        <td class="py-4 px-6 text-right">
+                                            <div class="flex items-center justify-end gap-2">
+                                                <button class="w-8 h-8 rounded-lg border border-slate-200 hover:bg-slate-50 flex items-center justify-center text-slate-500 hover:text-slate-800 transition-all">
+                                                    <i class="fa-regular fa-pen-to-square"></i>
+                                                </button>
+                                                <button class="w-8 h-8 rounded-lg border border-red-100 hover:bg-red-50 flex items-center justify-center text-red-500 transition-all">
+                                                    <i class="fa-regular fa-trash-can"></i>
+                                                </button>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <!-- Pagination Footer -->
+                        <div class="p-6 border-t border-slate-50 flex items-center justify-between text-xs text-slate-500">
+                            <span>Showing 1-4 of 4 results</span>
+                            <div class="flex gap-2">
+                                <button class="px-3 py-1.5 border border-slate-200 rounded-lg hover:bg-slate-50 transition-all font-semibold disabled:opacity-50" disabled>Previous</button>
+                                <button class="px-3 py-1.5 border border-slate-200 rounded-lg hover:bg-slate-50 transition-all font-semibold disabled:opacity-50" disabled>Next</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right Panel: Save/Edit Item Card Form -->
+                <div class="xl:col-span-4 bg-white border border-slate-100 rounded-3xl shadow-sm p-6 space-y-6 sticky top-24">
+                    <div class="space-y-1 border-b border-slate-50 pb-3">
+                        <h3 class="text-sm font-bold text-slate-900">Manage Item Inventory</h3>
+                        <p class="text-xxs text-slate-500">Add new items or edit stock values</p>
+                    </div>
+
+                    <form class="space-y-4">
+                        <!-- Item Code -->
+                        <div class="space-y-1.5">
+                            <label for="item-code" class="text-xs font-semibold text-slate-600">Item Code</label>
+                            <input type="text" id="item-code" placeholder="e.g. IT-005"
+                                class="w-full px-4 py-2 bg-slate-50 border border-slate-200 focus:border-brand-500 focus:bg-white rounded-xl text-xs outline-none transition-all">
+                        </div>
+
+                        <!-- Item Name -->
+                        <div class="space-y-1.5">
+                            <label for="item-name" class="text-xs font-semibold text-slate-600">Item Name</label>
+                            <input type="text" id="item-name" placeholder="Item/Product name"
+                                class="w-full px-4 py-2 bg-slate-50 border border-slate-200 focus:border-brand-500 focus:bg-white rounded-xl text-xs outline-none transition-all">
+                        </div>
+
+                        <!-- Category -->
+                        <div class="space-y-1.5">
+                            <label for="item-category" class="text-xs font-semibold text-slate-600">Category</label>
+                            <select id="item-category" 
+                                class="w-full px-4 py-2 bg-slate-50 border border-slate-200 focus:border-brand-500 focus:bg-white rounded-xl text-xs outline-none transition-all font-medium text-slate-700">
+                                <option value="">Select Category</option>
+                                <option value="Food & Beverage">Food & Beverage</option>
+                                <option value="Groceries">Groceries</option>
+                                <option value="Household">Household</option>
+                                <option value="Electronics">Electronics</option>
+                            </select>
+                        </div>
+
+                        <!-- Grid for Qty & Price -->
+                        <div class="grid grid-cols-2 gap-4">
+                            <!-- Unit Price -->
+                            <div class="space-y-1.5">
+                                <label for="item-price" class="text-xs font-semibold text-slate-600">Unit Price ($)</label>
+                                <input type="number" step="0.01" id="item-price" placeholder="0.00"
+                                    class="w-full px-4 py-2 bg-slate-50 border border-slate-200 focus:border-brand-500 focus:bg-white rounded-xl text-xs outline-none transition-all">
+                            </div>
+                            
+                            <!-- Qty On Hand -->
+                            <div class="space-y-1.5">
+                                <label for="item-qty" class="text-xs font-semibold text-slate-600">Qty on Hand</label>
+                                <input type="number" id="item-qty" placeholder="0"
+                                    class="w-full px-4 py-2 bg-slate-50 border border-slate-200 focus:border-brand-500 focus:bg-white rounded-xl text-xs outline-none transition-all">
+                            </div>
+                        </div>
+
+                        <!-- Form Action Buttons -->
+                        <div class="grid grid-cols-2 gap-3 pt-2">
+                            <button type="reset" class="w-full py-2.5 border border-slate-200 hover:bg-slate-50 text-slate-700 font-semibold rounded-xl text-xs transition-all">
+                                Clear
+                            </button>
+                            <button type="submit" class="w-full py-2.5 text-xs font-semibold text-white bg-brand-600 hover:bg-brand-700 rounded-xl shadow-md hover:shadow-lg transition-all">
+                                Save Item
+                            </button>
+                        </div>
+                    </form>
+                </div>
+
+            </div>
+        </main>
+    </div>
+
+    <!-- Scripts reference -->
+    <script type="module" src="../script.js"></script>
+    <script type="module" src="../sripts/items.js"></script>
+
+</body>
+
+</html>
