@@ -62,6 +62,10 @@
                 <i class="fa-solid fa-users text-lg"></i>
                 Customers
             </a>
+            <a href="users.html" class="flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-50 hover:text-slate-900 transition-all">
+                <i class="fa-solid fa-user-shield text-lg"></i>
+                User Manager
+            </a>
             <a href="items.html" class="flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-semibold bg-brand-50 text-brand-700 transition-all">
                 <i class="fa-solid fa-boxes-stacked text-lg"></i>
                 Items Inventory
@@ -69,6 +73,10 @@
             <a href="orders.html" class="flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-50 hover:text-slate-900 transition-all">
                 <i class="fa-solid fa-cart-shopping text-lg"></i>
                 Place Order (POS)
+            </a>
+            <a href="orders-view.html" class="flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-50 hover:text-slate-900 transition-all">
+                <i class="fa-solid fa-receipt text-lg"></i>
+                Orders View
             </a>
         </nav>
 
@@ -117,11 +125,12 @@
                     <!-- Search & Filter Category Navigation tabs -->
                     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-slate-200 pb-2">
                         <!-- Category tabs -->
-                        <div class="flex gap-2 overflow-x-auto pb-1 text-xs font-semibold">
-                            <button class="px-4 py-2 text-brand-600 border-b-2 border-brand-500 whitespace-nowrap">All Items</button>
-                            <button class="px-4 py-2 text-slate-500 hover:text-slate-900 whitespace-nowrap">Food & Beverage</button>
-                            <button class="px-4 py-2 text-slate-500 hover:text-slate-900 whitespace-nowrap">Groceries</button>
-                            <button class="px-4 py-2 text-slate-500 hover:text-slate-900 whitespace-nowrap">Household</button>
+                        <div id="category-tabs" class="flex gap-2 overflow-x-auto pb-1 text-xs font-semibold">
+                            <button data-category="All" class="category-tab px-4 py-2 text-brand-600 border-b-2 border-brand-500 whitespace-nowrap">All Items</button>
+                            <button data-category="Food & Beverage" class="category-tab px-4 py-2 text-slate-500 hover:text-slate-900 border-b-2 border-transparent whitespace-nowrap">Food & Beverage</button>
+                            <button data-category="Groceries" class="category-tab px-4 py-2 text-slate-500 hover:text-slate-900 border-b-2 border-transparent whitespace-nowrap">Groceries</button>
+                            <button data-category="Household" class="category-tab px-4 py-2 text-slate-500 hover:text-slate-900 border-b-2 border-transparent whitespace-nowrap">Household</button>
+                            <button data-category="Electronics" class="category-tab px-4 py-2 text-slate-500 hover:text-slate-900 border-b-2 border-transparent whitespace-nowrap">Electronics</button>
                         </div>
 
                         <!-- Search input -->
@@ -129,7 +138,7 @@
                             <span class="absolute inset-y-0 left-0 pl-3 flex items-center text-slate-400 pointer-events-none">
                                 <i class="fa-solid fa-magnifying-glass text-xs"></i>
                             </span>
-                            <input type="text" placeholder="Search by name or code..." 
+                            <input type="text" id="item-search" placeholder="Search by name or code..." 
                                 class="w-full pl-9 pr-4 py-2 bg-white border border-slate-200 focus:border-brand-500 rounded-xl text-xs outline-none transition-all">
                         </div>
                     </div>
@@ -148,7 +157,7 @@
                                         <th class="py-3 px-6 text-right">Actions</th>
                                     </tr>
                                 </thead>
-                                <tbody class="divide-y divide-slate-50 text-xs text-slate-700">
+                                <tbody id="items-table-body" class="divide-y divide-slate-50 text-xs text-slate-700">
                                     <!-- Row 1 -->
                                     <tr class="hover:bg-slate-50/50 transition-colors">
                                         <td class="py-4 px-6 font-bold text-slate-800">#IT-001</td>
@@ -247,10 +256,10 @@
 
                         <!-- Pagination Footer -->
                         <div class="p-6 border-t border-slate-50 flex items-center justify-between text-xs text-slate-500">
-                            <span>Showing 1-4 of 4 results</span>
+                            <span id="showing-text">Showing 1-4 of 4 results</span>
                             <div class="flex gap-2">
-                                <button class="px-3 py-1.5 border border-slate-200 rounded-lg hover:bg-slate-50 transition-all font-semibold disabled:opacity-50" disabled>Previous</button>
-                                <button class="px-3 py-1.5 border border-slate-200 rounded-lg hover:bg-slate-50 transition-all font-semibold disabled:opacity-50" disabled>Next</button>
+                                <button id="btn-prev" class="px-3 py-1.5 border border-slate-200 rounded-lg hover:bg-slate-50 transition-all font-semibold disabled:opacity-50" disabled>Previous</button>
+                                <button id="btn-next" class="px-3 py-1.5 border border-slate-200 rounded-lg hover:bg-slate-50 transition-all font-semibold disabled:opacity-50" disabled>Next</button>
                             </div>
                         </div>
                     </div>
@@ -258,12 +267,17 @@
 
                 <!-- Right Panel: Save/Edit Item Card Form -->
                 <div class="xl:col-span-4 bg-white border border-slate-100 rounded-3xl shadow-sm p-6 space-y-6 sticky top-24">
-                    <div class="space-y-1 border-b border-slate-50 pb-3">
-                        <h3 class="text-sm font-bold text-slate-900">Manage Item Inventory</h3>
-                        <p class="text-xxs text-slate-500">Add new items or edit stock values</p>
+                    <div class="space-y-1 border-b border-slate-50 pb-3 flex justify-between items-center">
+                        <div>
+                            <h3 id="form-title" class="text-sm font-bold text-slate-900">Manage Item Inventory</h3>
+                            <p id="form-subtitle" class="text-xxs text-slate-500">Add new items or edit stock values</p>
+                        </div>
+                        <button id="btn-cancel-edit" class="hidden text-xxs font-bold text-slate-400 hover:text-slate-600 transition-all">
+                            Cancel Edit
+                        </button>
                     </div>
 
-                    <form class="space-y-4">
+                    <form id="item-form" class="space-y-4">
                         <!-- Item Code -->
                         <div class="space-y-1.5">
                             <label for="item-code" class="text-xs font-semibold text-slate-600">Item Code</label>
@@ -295,7 +309,7 @@
                         <div class="grid grid-cols-2 gap-4">
                             <!-- Unit Price -->
                             <div class="space-y-1.5">
-                                <label for="item-price" class="text-xs font-semibold text-slate-600">Unit Price ($)</label>
+                                <label for="item-price" class="text-xs font-semibold text-slate-600">Unit Price (Rs.)</label>
                                 <input type="number" step="0.01" id="item-price" placeholder="0.00"
                                     class="w-full px-4 py-2 bg-slate-50 border border-slate-200 focus:border-brand-500 focus:bg-white rounded-xl text-xs outline-none transition-all">
                             </div>
@@ -310,7 +324,7 @@
 
                         <!-- Form Action Buttons -->
                         <div class="grid grid-cols-2 gap-3 pt-2">
-                            <button type="reset" class="w-full py-2.5 border border-slate-200 hover:bg-slate-50 text-slate-700 font-semibold rounded-xl text-xs transition-all">
+                            <button type="reset" id="btn-reset" class="w-full py-2.5 border border-slate-200 hover:bg-slate-50 text-slate-700 font-semibold rounded-xl text-xs transition-all">
                                 Clear
                             </button>
                             <button type="submit" class="w-full py-2.5 text-xs font-semibold text-white bg-brand-600 hover:bg-brand-700 rounded-xl shadow-md hover:shadow-lg transition-all">
@@ -323,6 +337,9 @@
             </div>
         </main>
     </div>
+
+    <!-- Toast Notification Container -->
+    <div id="toast-container" class="fixed bottom-6 right-6 z-50 flex flex-col gap-2"></div>
 
     <!-- Scripts reference -->
     <script type="module" src="../script.js"></script>

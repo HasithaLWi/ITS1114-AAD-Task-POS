@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>User Manager - ApexPOS</title>
+    <!-- Google Fonts Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght=300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <!-- Tailwind CSS v3 CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            50: '#f5f3ff',
+                            100: '#ede9fe',
+                            200: '#ddd6fe',
+                            300: '#c4b5fd',
+                            400: '#a78bfa',
+                            500: '#8b5cf6',
+                            600: '#7c3aed',
+                            700: '#6d28d9',
+                            800: '#5b21b6',
+                            900: '#4c1d95',
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+
+<body class="bg-slate-50 text-slate-800 font-sans min-h-screen flex">
+
+    <!-- Sidebar -->
+    <aside class="w-64 bg-white border-r border-slate-100 flex flex-col fixed inset-y-0 left-0 z-40">
+        <!-- Logo -->
+        <div class="h-16 px-6 border-b border-slate-100 flex items-center gap-2">
+            <div class="w-8 h-8 rounded-lg bg-gradient-to-tr from-brand-600 to-indigo-500 flex items-center justify-center text-white shadow-sm">
+                <i class="fa-solid fa-cash-register text-sm"></i>
+            </div>
+            <span class="font-bold text-lg tracking-tight bg-gradient-to-r from-brand-600 to-indigo-600 bg-clip-text text-transparent">ApexPOS</span>
+        </div>
+
+        <!-- Navigation Links -->
+        <nav class="flex-1 px-4 py-6 space-y-1.5">
+            <a href="dashbord.html" class="flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-50 hover:text-slate-900 transition-all">
+                <i class="fa-solid fa-chart-line text-lg"></i>
+                Dashboard
+            </a>
+            <a href="customers.html" class="flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-50 hover:text-slate-900 transition-all">
+                <i class="fa-solid fa-users text-lg"></i>
+                Customers
+            </a>
+            <a href="users.html" class="flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-semibold bg-brand-50 text-brand-700 transition-all">
+                <i class="fa-solid fa-user-shield text-lg"></i>
+                User Manager
+            </a>
+            <a href="items.html" class="flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-50 hover:text-slate-900 transition-all">
+                <i class="fa-solid fa-boxes-stacked text-lg"></i>
+                Items Inventory
+            </a>
+            <a href="orders.html" class="flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-50 hover:text-slate-900 transition-all">
+                <i class="fa-solid fa-cart-shopping text-lg"></i>
+                Place Order (POS)
+            </a>
+            <a href="orders-view.html" class="flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-50 hover:text-slate-900 transition-all">
+                <i class="fa-solid fa-receipt text-lg"></i>
+                Orders View
+            </a>
+        </nav>
+
+        <!-- Divider -->
+        <div class="px-4 py-4 border-t border-slate-100">
+            <a href="login.html" class="flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-medium text-red-600 hover:bg-red-50 transition-all">
+                <i class="fa-solid fa-arrow-right-from-bracket text-lg"></i>
+                Sign Out
+            </a>
+        </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <div class="flex-1 pl-64 min-h-screen flex flex-col">
+        <!-- Top Header Navbar -->
+        <header class="h-16 bg-white border-b border-slate-100 px-8 flex items-center justify-between sticky top-0 z-30">
+            <div class="flex items-center gap-4">
+                <h1 class="text-lg font-bold text-slate-900">User Manager</h1>
+                <span class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-indigo-50 text-indigo-600">
+                    Access Controls
+                </span>
+            </div>
+
+            <!-- Header Actions -->
+            <div class="flex items-center gap-4">
+                <!-- Profile -->
+                <div class="flex items-center gap-3">
+                    <div class="w-9 h-9 rounded-xl bg-brand-100 text-brand-700 flex items-center justify-center font-bold text-sm">
+                        AD
+                    </div>
+                    <div class="hidden sm:block">
+                        <p class="text-xs font-bold text-slate-800">Admin User</p>
+                        <p class="text-[10px] font-medium text-slate-400">Terminal #01</p>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Page Body Grid -->
+        <main class="flex-grow p-8">
+            <div class="grid grid-cols-1 xl:grid-cols-12 gap-8 items-start">
+                
+                <!-- Left Panel: Table of Users -->
+                <div class="xl:col-span-8 space-y-6">
+                    <!-- Actions Row -->
+                    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+                        <!-- Search input -->
+                        <div class="relative max-w-md w-full">
+                            <span class="absolute inset-y-0 left-0 pl-3 flex items-center text-slate-400 pointer-events-none">
+                                <i class="fa-solid fa-magnifying-glass text-xs"></i>
+                            </span>
+                            <input type="text" id="user-search" placeholder="Search users by name, username, email or ID..." 
+                                class="w-full pl-9 pr-4 py-2.5 bg-white border border-slate-200 focus:border-brand-500 rounded-xl text-xs outline-none transition-all">
+                        </div>
+                        
+                        <!-- Filter Actions -->
+                        <div class="flex gap-2">
+                            <!-- Role Filter -->
+                            <select id="filter-role" class="px-3 py-2.5 border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 font-semibold rounded-xl text-xs outline-none transition-all">
+                                <option value="All">All Roles</option>
+                                <option value="Admin">Admin</option>
+                                <option value="Manager">Manager</option>
+                                <option value="Cashier">Cashier</option>
+                            </select>
+                            <!-- Status Filter -->
+                            <select id="filter-status" class="px-3 py-2.5 border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 font-semibold rounded-xl text-xs outline-none transition-all">
+                                <option value="All">All Statuses</option>
+                                <option value="Active">Active</option>
+                                <option value="Inactive">Inactive</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Users List Table -->
+                    <div class="bg-white border border-slate-100 rounded-2xl shadow-sm overflow-hidden">
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left border-collapse">
+                                <thead>
+                                    <tr class="bg-slate-50 border-b border-slate-100 text-[10px] font-bold text-slate-400 uppercase tracking-wider">
+                                        <th class="py-3 px-6">User ID</th>
+                                        <th class="py-3 px-6">User Details</th>
+                                        <th class="py-3 px-6">Email Address</th>
+                                        <th class="py-3 px-6">Role</th>
+                                        <th class="py-3 px-6">Status</th>
+                                        <th class="py-3 px-6 text-right">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="users-table-body" class="divide-y divide-slate-50 text-xs text-slate-700">
+                                    <!-- Dynamic rows injected here -->
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <!-- Pagination Footer -->
+                        <div class="p-6 border-t border-slate-50 flex items-center justify-between text-xs text-slate-500">
+                            <span id="showing-text">Showing 0-0 of 0 results</span>
+                            <div class="flex gap-2">
+                                <button id="btn-prev" class="px-3 py-1.5 border border-slate-200 rounded-lg hover:bg-slate-50 transition-all font-semibold disabled:opacity-50" disabled>Previous</button>
+                                <button id="btn-next" class="px-3 py-1.5 border border-slate-200 rounded-lg hover:bg-slate-50 transition-all font-semibold disabled:opacity-50" disabled>Next</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right Panel: Save/Edit User Card Form -->
+                <div class="xl:col-span-4 bg-white border border-slate-100 rounded-3xl shadow-sm p-6 space-y-6 sticky top-24">
+                    <div class="space-y-1 border-b border-slate-50 pb-3 flex justify-between items-center">
+                        <div>
+                            <h3 id="form-title" class="text-sm font-bold text-slate-900 font-sans">Manage User Profile</h3>
+                            <p id="form-subtitle" class="text-xxs text-slate-500 font-sans">Fill in details to save or update in database</p>
+                        </div>
+                        <button id="btn-cancel-edit" class="hidden text-xxs font-bold text-slate-400 hover:text-slate-600 transition-all">
+                            Cancel Edit
+                        </button>
+                    </div>
+
+                    <form id="user-form" class="space-y-4">
+                        <!-- User ID -->
+                        <div class="space-y-1.5">
+                            <label for="user-id" class="text-xs font-semibold text-slate-600">User ID</label>
+                            <input type="text" id="user-id" placeholder="e.g. U001" required
+                                class="w-full px-4 py-2 bg-slate-50 border border-slate-200 focus:border-brand-500 focus:bg-white rounded-xl text-xs outline-none transition-all">
+                        </div>
+
+                        <!-- Full Name -->
+                        <div class="space-y-1.5">
+                            <label for="user-fullname" class="text-xs font-semibold text-slate-600">Full Name</label>
+                            <input type="text" id="user-fullname" placeholder="John Doe" required
+                                class="w-full px-4 py-2 bg-slate-50 border border-slate-200 focus:border-brand-500 focus:bg-white rounded-xl text-xs outline-none transition-all">
+                        </div>
+
+                        <!-- Username -->
+                        <div class="space-y-1.5">
+                            <label for="user-username" class="text-xs font-semibold text-slate-600">Username</label>
+                            <input type="text" id="user-username" placeholder="johndoe" required
+                                class="w-full px-4 py-2 bg-slate-50 border border-slate-200 focus:border-brand-500 focus:bg-white rounded-xl text-xs outline-none transition-all">
+                        </div>
+
+                        <!-- Email Address -->
+                        <div class="space-y-1.5">
+                            <label for="user-email" class="text-xs font-semibold text-slate-600">Email Address</label>
+                            <input type="email" id="user-email" placeholder="john@apexpos.com" required
+                                class="w-full px-4 py-2 bg-slate-50 border border-slate-200 focus:border-brand-500 focus:bg-white rounded-xl text-xs outline-none transition-all">
+                        </div>
+
+                        <!-- Password -->
+                        <div class="space-y-1.5">
+                            <label for="user-password" class="text-xs font-semibold text-slate-600">Password</label>
+                            <div class="relative">
+                                <input type="password" id="user-password" placeholder="••••••••" required
+                                    class="w-full pl-4 pr-10 py-2 bg-slate-50 border border-slate-200 focus:border-brand-500 focus:bg-white rounded-xl text-xs outline-none transition-all">
+                                <button type="button" id="btn-toggle-password"
+                                    class="absolute inset-y-0 right-0 pr-3.5 flex items-center text-slate-400 hover:text-slate-600 transition-colors">
+                                    <i class="fa-regular fa-eye text-sm"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Role -->
+                        <div class="space-y-1.5">
+                            <label for="user-role" class="text-xs font-semibold text-slate-600">Role</label>
+                            <select id="user-role" required
+                                class="w-full px-4 py-2 bg-slate-50 border border-slate-200 focus:border-brand-500 focus:bg-white rounded-xl text-xs outline-none transition-all">
+                                <option value="Admin">Admin</option>
+                                <option value="Manager">Manager</option>
+                                <option value="Cashier" selected>Cashier</option>
+                            </select>
+                        </div>
+
+                        <!-- Status -->
+                        <div class="space-y-1.5">
+                            <label for="user-status" class="text-xs font-semibold text-slate-600">Status</label>
+                            <select id="user-status" required
+                                class="w-full px-4 py-2 bg-slate-50 border border-slate-200 focus:border-brand-500 focus:bg-white rounded-xl text-xs outline-none transition-all">
+                                <option value="Active" selected>Active</option>
+                                <option value="Inactive">Inactive</option>
+                            </select>
+                        </div>
+
+                        <!-- Form Action Buttons -->
+                        <div class="grid grid-cols-2 gap-3 pt-2">
+                            <button type="reset" id="btn-reset" class="w-full py-2.5 border border-slate-200 hover:bg-slate-50 text-slate-700 font-semibold rounded-xl text-xs transition-all">
+                                Clear
+                            </button>
+                            <button type="submit" class="w-full py-2.5 text-xs font-semibold text-white bg-brand-600 hover:bg-brand-700 rounded-xl shadow-md hover:shadow-lg transition-all">
+                                Save User
+                            </button>
+                        </div>
+                    </form>
+                </div>
+
+            </div>
+        </main>
+    </div>
+
+    <!-- Toast Notification Container -->
+    <div id="toast-container" class="fixed bottom-6 right-6 z-50 flex flex-col gap-2"></div>
+
+    <!-- Scripts reference -->
+    <script type="module" src="../script.js"></script>
+    <script type="module" src="../sripts/users.js"></script>
+
+</body>
+
+</html>
