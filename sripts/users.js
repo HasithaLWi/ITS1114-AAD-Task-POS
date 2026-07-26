@@ -42,16 +42,16 @@ function checkAuth() {
     }
     const currentUser = JSON.parse(session);
     const initials = currentUser.name.split(' ').map(n => n[0]).join('').substring(0, 2).toUpperCase();
-    
+
     const avatar = document.querySelector('header .bg-brand-100');
     if (avatar) avatar.textContent = initials;
-    
+
     const nameEl = document.querySelector('header .text-xs.font-bold');
     if (nameEl) nameEl.textContent = currentUser.name;
-    
+
     const roleEl = document.querySelector('header .text-\\[10px\\]');
     if (roleEl) roleEl.textContent = currentUser.role;
-    
+
     return currentUser;
 }
 
@@ -133,12 +133,12 @@ function setupEventListeners() {
 // Generate automatic ID
 function suggestNextUserId() {
     if (editingUserId) return;
-    
+
     const ids = users.map(u => {
         const num = parseInt(u.id.replace(/[^\d]/g, ''));
         return isNaN(num) ? 0 : num;
     });
-    
+
     const nextNum = ids.length > 0 ? Math.max(...ids) + 1 : 1;
     const formattedId = 'U' + String(nextNum).padStart(3, '0');
     userIdInput.value = formattedId;
@@ -148,7 +148,7 @@ function suggestNextUserId() {
 function getFilteredUsers() {
     return users.filter(user => {
         // Search matches
-        const matchesSearch = 
+        const matchesSearch =
             user.id.toLowerCase().includes(searchQuery) ||
             user.name.toLowerCase().includes(searchQuery) ||
             user.username.toLowerCase().includes(searchQuery) ||
@@ -177,7 +177,7 @@ function renderUsers() {
 
     // Update table body
     usersTableBody.innerHTML = '';
-    
+
     if (paginatedUsers.length === 0) {
         usersTableBody.innerHTML = `
             <tr>
@@ -200,14 +200,14 @@ function renderUsers() {
         row.className = 'hover:bg-slate-50/50 transition-colors border-b border-slate-100';
 
         // Badge colors based on status and role
-        const statusBadgeClass = user.status === 'Active' 
-            ? 'bg-emerald-50 text-emerald-700' 
+        const statusBadgeClass = user.status === 'Active'
+            ? 'bg-emerald-50 text-emerald-700'
             : 'bg-slate-100 text-slate-600';
-            
-        const roleBadgeClass = user.role === 'Admin' 
+
+        const roleBadgeClass = user.role === 'Admin'
             ? 'bg-purple-50 text-purple-700 border-purple-100'
-            : user.role === 'Manager' 
-                ? 'bg-indigo-50 text-indigo-700 border-indigo-100' 
+            : user.role === 'Manager'
+                ? 'bg-indigo-50 text-indigo-700 border-indigo-100'
                 : 'bg-sky-50 text-sky-700 border-sky-100';
 
         // Display first initials for profile avatar mock
@@ -266,7 +266,7 @@ function renderUsers() {
 // Enter Edit Mode
 function enterEditMode(user) {
     editingUserId = user.id;
-    
+
     // Fill Form fields
     userIdInput.value = user.id;
     userIdInput.disabled = true; // Can't change ID during edit
@@ -339,15 +339,24 @@ function handleFormSubmit(e) {
         }
     }
 
-    const userData = { id, name, username, email, password, role, status };
-    
+    // const userData = { id, name, username, email, password, role, status };
+    const userObj = {
+
+        name: name,
+        username: username,
+        emailAddress: email,
+        password: password,
+        userRoles: role,
+        status: status
+    }
+
     // Save to storage
-    saveUser(userData);
-    
+    saveUser(userObj);
+
     showToast(
-        editingUserId 
-            ? `User profile ${id} updated successfully!` 
-            : `User ${id} registered successfully!`, 
+        editingUserId
+            ? `User profile ${id} updated successfully!`
+            : `User ${id} registered successfully!`,
         'success'
     );
 
@@ -372,7 +381,7 @@ function handleDeleteUser(id) {
 function showToast(message, type = 'success') {
     const toast = document.createElement('div');
     toast.className = `flex items-center gap-3 px-4 py-3 rounded-xl text-xs font-semibold shadow-lg border transition-all duration-300 transform translate-y-2 opacity-0`;
-    
+
     let icon = '';
     if (type === 'success') {
         toast.className += ' bg-emerald-50 border-emerald-100 text-emerald-800';
