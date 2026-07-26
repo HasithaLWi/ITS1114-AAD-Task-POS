@@ -317,7 +317,7 @@ function exitEditMode() {
 }
 
 // Form Handlers
-function handleFormSubmit(e) {
+async function handleFormSubmit(e) {
     e.preventDefault();
 
     const id = userIdInput.value.trim().toUpperCase();
@@ -370,7 +370,7 @@ function handleFormSubmit(e) {
     }
 
     // Save to storage
-    saveUser(userObj);
+    await saveUser(userObj);
 
     showToast(
         editingUserId
