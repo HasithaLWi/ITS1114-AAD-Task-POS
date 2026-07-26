@@ -239,7 +239,7 @@ function renderUsers() {
                     </div>
                     <div>
                         <p class="font-semibold text-slate-900 leading-tight">${user.name}</p>
-                        <p class="text-xxs text-slate-400">@${user.userName}</p>
+                        <p class="text-xxs text-slate-400">@${user.username}</p>
                     </div>
                 </div>
             </td>
@@ -322,7 +322,7 @@ async function handleFormSubmit(e) {
 
     const id = userIdInput.value.trim().toUpperCase();
     const name = userFullNameInput.value.trim();
-    const username = userUsernameInput.value.trim().toLowerCase();
+    const username = userUsernameInput.value.trim();
     const email = userEmailInput.value.trim();
     const password = userPasswordInput.value;
     const role = userRoleSelect.value;
@@ -358,15 +358,17 @@ async function handleFormSubmit(e) {
 
     const userObj = {
         name: name,
-        userName: username,
+        username: username,
         emailAddress: email,
         password: password,
         userRoles: role,
         status: status
     };
 
+    console.log(userObj);
+
     if (editingUserId) {
-        userObj.userId = parseInt(String(editingUserId).replace(/[^\d]/g, ''));
+        // userObj.userId = parseInt(String(editingUserId).replace(/[^\d]/g, ''));
     }
 
     // Save to storage
