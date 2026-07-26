@@ -1,7 +1,8 @@
-import { getUsers, saveUser, deleteUser } from '../lib/api/user.js';
+import { getUsers, saveUser, deleteUser, getUserByName } from '../lib/api/user.js';
 
 // Application State
 let users = [];
+let filteredUsers = users;
 let editingUserId = null;
 let searchQuery = '';
 let roleFilter = 'All';
@@ -50,7 +51,7 @@ function checkAuth() {
     if (nameEl) nameEl.textContent = currentUser.name;
 
     const roleEl = document.querySelector('header .text-\\[10px\\]');
-    if (roleEl) roleEl.textContent = currentUser.role;
+    if (roleEl) roleEl.textContent = currentUser.role || currentUser.userRoles;
 
     return currentUser;
 }
@@ -60,24 +61,28 @@ document.addEventListener('DOMContentLoaded', () => {
     if (checkAuth()) {
         loadUsers();
         setupEventListeners();
-        suggestNextUserId();
     }
 });
 
-function loadUsers() {
-    users = getUsers();
+async function loadUsers() {
+    users = await getUsers();
+    filteredUsers = users;
     renderUsers();
+    suggestNextUserId();
+
 }
 
 function setupEventListeners() {
     // Search & Filter
-    searchInput.addEventListener('input', (e) => {
+    searchInput.addEventListener('input', async (e) => {
         searchQuery = e.target.value.toLowerCase();
         currentPage = 1;
+        let data = await getUserByName(searchQuery);
+        searchQuery === '' ? filteredUsers = await getUsers() : filteredUsers = data;
         renderUsers();
     });
 
-    filterRole.addEventListener('change', (e) => {
+    filterRole.addEventListener('change', async (e) => {
         roleFilter = e.target.value;
         currentPage = 1;
         renderUsers();
@@ -135,30 +140,42 @@ function suggestNextUserId() {
     if (editingUserId) return;
 
     const ids = users.map(u => {
-        const num = parseInt(u.id.replace(/[^\d]/g, ''));
-        return isNaN(num) ? 0 : num;
+        const uId = u.userId;
+        const num = parseInt(String(uId || '').replace(/[^\d]/g, ''));
+        return isNaN(uId) ? 0 : uId;
     });
 
     const nextNum = ids.length > 0 ? Math.max(...ids) + 1 : 1;
     const formattedId = 'U' + String(nextNum).padStart(3, '0');
-    userIdInput.value = formattedId;
+    userIdInput.value = nextNum;
 }
 
 // Filter core logic
+// function getFilteredUsers() {
+//     return users.filter(user => {
+//         // Search matches
+//         const matchesSearch =
+//             String(user.userId || '').toLowerCase().includes(searchQuery) ||
+//             String(user.name || '').toLowerCase().includes(searchQuery) ||
+//             String(user.userName || '').toLowerCase().includes(searchQuery) ||
+//             String(user.emailAddress || '').toLowerCase().includes(searchQuery);
+
+//         // Filters match
+//         const matchesRole = roleFilter === 'All' || user.userRoles === roleFilter;
+//         const matchesStatus = statusFilter === 'All' || user.status === statusFilter;
+
+//         return matchesSearch && matchesRole && matchesStatus;
+//     });
+// }
+
 function getFilteredUsers() {
-    return users.filter(user => {
-        // Search matches
-        const matchesSearch =
-            user.id.toLowerCase().includes(searchQuery) ||
-            user.name.toLowerCase().includes(searchQuery) ||
-            user.username.toLowerCase().includes(searchQuery) ||
-            user.email.toLowerCase().includes(searchQuery);
+    return filteredUsers.filter(user => {
 
         // Filters match
-        const matchesRole = roleFilter === 'All' || user.role === roleFilter;
+        const matchesRole = roleFilter === 'All' || user.userRoles === roleFilter;
         const matchesStatus = statusFilter === 'All' || user.status === statusFilter;
 
-        return matchesSearch && matchesRole && matchesStatus;
+        return matchesRole && matchesStatus;
     });
 }
 
@@ -204,9 +221,9 @@ function renderUsers() {
             ? 'bg-emerald-50 text-emerald-700'
             : 'bg-slate-100 text-slate-600';
 
-        const roleBadgeClass = user.role === 'Admin'
+        const roleBadgeClass = user.userRoles === 'Admin'
             ? 'bg-purple-50 text-purple-700 border-purple-100'
-            : user.role === 'Manager'
+            : user.userRoles === 'Manager'
                 ? 'bg-indigo-50 text-indigo-700 border-indigo-100'
                 : 'bg-sky-50 text-sky-700 border-sky-100';
 
@@ -214,7 +231,7 @@ function renderUsers() {
         const initials = user.name.split(' ').map(n => n[0]).join('').substring(0, 2).toUpperCase();
 
         row.innerHTML = `
-            <td class="py-4 px-6 font-bold text-slate-800">${user.id}</td>
+            <td class="py-4 px-6 font-bold text-slate-800">${user.userId}</td>
             <td class="py-4 px-6">
                 <div class="flex items-center gap-3">
                     <div class="w-8 h-8 rounded-lg bg-brand-100 text-brand-700 flex items-center justify-center font-bold text-xs">
@@ -222,14 +239,14 @@ function renderUsers() {
                     </div>
                     <div>
                         <p class="font-semibold text-slate-900 leading-tight">${user.name}</p>
-                        <p class="text-xxs text-slate-400">@${user.username}</p>
+                        <p class="text-xxs text-slate-400">@${user.userName}</p>
                     </div>
                 </div>
             </td>
-            <td class="py-4 px-6 text-slate-500 font-medium">${user.email}</td>
+            <td class="py-4 px-6 text-slate-500 font-medium">${user.emailAddress}</td>
             <td class="py-4 px-6">
                 <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold border ${roleBadgeClass}">
-                    ${user.role}
+                    ${user.userRoles}
                 </span>
             </td>
             <td class="py-4 px-6">
@@ -240,10 +257,10 @@ function renderUsers() {
             </td>
             <td class="py-4 px-6 text-right">
                 <div class="flex items-center justify-end gap-2">
-                    <button class="btn-edit w-8 h-8 rounded-lg border border-slate-200 hover:bg-slate-50 flex items-center justify-center text-slate-500 hover:text-slate-800 transition-all" title="Edit User" data-id="${user.id}">
+                    <button class="btn-edit w-8 h-8 rounded-lg border border-slate-200 hover:bg-slate-50 flex items-center justify-center text-slate-500 hover:text-slate-800 transition-all" title="Edit User" data-id="${user.userId}">
                         <i class="fa-regular fa-pen-to-square"></i>
                     </button>
-                    <button class="btn-delete w-8 h-8 rounded-lg border border-red-100 hover:bg-red-50 flex items-center justify-center text-red-500 transition-all" title="Delete User" data-id="${user.id}">
+                    <button class="btn-delete w-8 h-8 rounded-lg border border-red-100 hover:bg-red-50 flex items-center justify-center text-red-500 transition-all" title="Delete User" data-id="${user.userId}">
                         <i class="fa-regular fa-trash-can"></i>
                     </button>
                 </div>
@@ -252,7 +269,7 @@ function renderUsers() {
 
         // Event listener hooks
         row.querySelector('.btn-edit').addEventListener('click', () => enterEditMode(user));
-        row.querySelector('.btn-delete').addEventListener('click', () => handleDeleteUser(user.id));
+        row.querySelector('.btn-delete').addEventListener('click', () => handleDeleteUser(user.userId));
 
         usersTableBody.appendChild(row);
     });
@@ -265,21 +282,21 @@ function renderUsers() {
 
 // Enter Edit Mode
 function enterEditMode(user) {
-    editingUserId = user.id;
+    editingUserId = user.userId;
 
     // Fill Form fields
-    userIdInput.value = user.id;
+    userIdInput.value = user.userId;
     userIdInput.disabled = true; // Can't change ID during edit
     userFullNameInput.value = user.name;
-    userUsernameInput.value = user.username;
-    userEmailInput.value = user.email;
+    userUsernameInput.value = user.userName;
+    userEmailInput.value = user.emailAddress;
     userPasswordInput.value = user.password;
-    userRoleSelect.value = user.role;
+    userRoleSelect.value = user.userRoles;
     userStatusSelect.value = user.status;
 
     // Update Form headers
     formTitle.textContent = 'Edit User Profile';
-    formSubtitle.textContent = `Modifying details for user ${user.id}`;
+    formSubtitle.textContent = `Modifying details for user ${user.userId}`;
     btnCancelEdit.classList.remove('hidden');
 
     // Scroll form into view if responsive layout pushes it down
@@ -319,35 +336,37 @@ function handleFormSubmit(e) {
 
     // Check duplicate ID (only when creating new)
     if (!editingUserId) {
-        const idExists = users.some(u => u.id === id);
+        const idExists = users.some(u => String(u.userId) === id);
         if (idExists) {
             showToast(`User ID ${id} already exists. Please choose another.`, 'error');
             return;
         }
 
-        const usernameExists = users.some(u => u.username === username);
+        const usernameExists = users.some(u => u.userName === username);
         if (usernameExists) {
             showToast(`Username @${username} is already taken.`, 'error');
             return;
         }
     } else {
         // Editing: check duplicate username for *other* users
-        const usernameExists = users.some(u => u.username === username && u.id !== editingUserId);
+        const usernameExists = users.some(u => u.userName === username && String(u.userId) !== String(editingUserId));
         if (usernameExists) {
             showToast(`Username @${username} is already taken.`, 'error');
             return;
         }
     }
 
-    // const userData = { id, name, username, email, password, role, status };
     const userObj = {
-
         name: name,
-        username: username,
+        userName: username,
         emailAddress: email,
         password: password,
         userRoles: role,
         status: status
+    };
+
+    if (editingUserId) {
+        userObj.userId = parseInt(String(editingUserId).replace(/[^\d]/g, ''));
     }
 
     // Save to storage
