@@ -385,9 +385,9 @@ function handleFormSubmit(e) {
 }
 
 // Delete Handler
-function handleDeleteUser(id) {
+async function handleDeleteUser(id) {
     if (confirm(`Are you sure you want to delete user ${id}? This action cannot be undone.`)) {
-        deleteUser(id);
+        await deleteUser(id);
         showToast(`User ${id} has been deleted from database.`, 'warning');
         if (editingUserId === id) {
             exitEditMode();
