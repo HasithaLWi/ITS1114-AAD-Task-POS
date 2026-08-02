@@ -3,6 +3,7 @@ import { getUsers, saveUser, deleteUser, getUserByName } from '../lib/api/user.j
 // Application State
 let users = [];
 let filteredUsers = users;
+let editingUser = {};
 let editingUserId = null;
 let searchQuery = '';
 let roleFilter = 'All';
@@ -284,23 +285,47 @@ function renderUsers() {
 function enterEditMode(user) {
     editingUserId = user.userId;
 
-    // Fill Form fields
-    userIdInput.value = user.userId;
-    userIdInput.disabled = true; // Can't change ID during edit
-    userFullNameInput.value = user.name;
-    userUsernameInput.value = user.userName;
-    userEmailInput.value = user.emailAddress;
-    userPasswordInput.value = user.password;
-    userRoleSelect.value = user.userRoles;
-    userStatusSelect.value = user.status;
+    // const editingUser = {};
+
+
+
+    $.ajax({
+        url: `http://localhost:8080/v1/user/${user.userId}`,
+        method: 'GET',
+        headers: {
+            'Authorization': 'Bearer ' + sessionStorage.getItem('JWT-TOKEN')
+        },
+        contentType: 'application/json',
+        success: function (response) {
+            console.log('Fetched user details:', response);
+            editingUser = response.body;
+            // Fill Form fields
+            userIdInput.value = editingUser.userId;
+            userIdInput.disabled = true; // Can't change ID during edit
+            userFullNameInput.value = editingUser.name;
+            userUsernameInput.value = editingUser.username;
+            userEmailInput.value = editingUser.emailAddress;
+            userPasswordInput.value = editingUser.password;
+            userRoleSelect.value = editingUser.userRoles;
+            userStatusSelect.value = editingUser.status;
+        },
+        error: function (error) {
+            console.log('Error fetching user details:', error);
+        }
+    });
+
+
 
     // Update Form headers
     formTitle.textContent = 'Edit User Profile';
-    formSubtitle.textContent = `Modifying details for user ${user.userId}`;
+    formSubtitle.textContent = `Modifying details for user ${editingUser.userId}`;
     btnCancelEdit.classList.remove('hidden');
 
     // Scroll form into view if responsive layout pushes it down
     userForm.scrollIntoView({ behavior: 'smooth' });
+
+
+
 }
 
 // Exit Edit Mode
@@ -368,11 +393,30 @@ async function handleFormSubmit(e) {
     console.log(userObj);
 
     if (editingUserId) {
-        // userObj.userId = parseInt(String(editingUserId).replace(/[^\d]/g, ''));
-    }
 
-    // Save to storage
-    await saveUser(userObj);
+        userObj.userId = editingUserId; // Ensure ID is included for update
+        $.ajax({
+            url: `http://localhost:8080/v1/user/update`,
+            method: 'PUT',
+            headers: {
+                'Authorization': 'Bearer ' + sessionStorage.getItem('JWT-TOKEN')
+            },
+            contentType: 'application/json',
+            data: JSON.stringify(userObj),
+            success: function (response) {
+                console.log('User updated successfully:', response);
+            },
+            error: function (error) {
+                console.log('Error updating user:', error);
+            }
+        });
+
+
+    } else {
+
+        // Save to storage
+        await saveUser(userObj);
+    }
 
     showToast(
         editingUserId
